@@ -158,3 +158,5 @@ tests/exploits        the three demo attack servers
 `cargo test --workspace` runs 44 tests: unit tests for each module (including RFC 8785 test vectors), end-to-end tests that start the real binary in front of each exploit server, and the HTTP proxy against a fake upstream that answers with both JSON and SSE.
 
 MIT licensed. The kernel programs are MIT or GPL-2.0, since some BPF helpers require a GPL-compatible license.
+
+If aegis-mcp stops something nasty in your setup, a star or a follow is appreciated.
