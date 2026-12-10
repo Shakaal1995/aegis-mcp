@@ -1,0 +1,55 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+      - run: cargo build --release -p aegis-cli
+      - name: attack demos
+        if: runner.os == 'Linux'
+        run: |
+          ./target/release/aegis-mcp demo-attack rug-pull
+          ./target/release/aegis-mcp demo-attack taint-pivot
+          ./target/release/aegis-mcp demo-attack path-traversal
+      - name: benchmark
+        if: runner.os == 'Linux'
+        run: ./target/release/aegis-mcp bench -n 1000
+
+  ebpf-loader:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy -p aegis-cli --features ebpf -- -D warnings
+      - run: cd crates/aegis-ebpf && cargo check
+
+  ebpf-object:
+    # Building the BPF object needs nightly + bpf-linker. Not required yet.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rust-src
+      - run: cargo install bpf-linker
+      - run: cd crates/aegis-ebpf && cargo +nightly build --release --target bpfel-unknown-none -Z build-std=core

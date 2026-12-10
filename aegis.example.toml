@@ -1,0 +1,35 @@
+# aegis-mcp policy. Copy to aegis.toml next to where you run `aegis-mcp wrap`.
+
+# Refuse tools/call for any tool that isn't in aegis.lock.
+require_pinned = true
+
+[server]
+# Can the server start other programs? Most MCP servers never need to.
+allow_exec = false
+# Outbound network. With allow_net = true and an empty net_allow, anything goes.
+allow_net = true
+# IP, IP:port or CIDR. (Host names are not resolved by the monitor yet.)
+net_allow = ["140.82.112.0/20:443"]   # api.github.com
+# Substrings of absolute paths the server must never open.
+fs_deny = ["/etc/shadow", "/etc/passwd", "/.ssh/", "/.aws/", "/.gnupg/", "/.kube/config"]
+# true: kill the server on a violation. false: only log it.
+enforce = true
+monitor_interval_ms = 25
+
+# Trust tier per tool: untrusted_source | trusted_read | privileged_sink.
+# Tools not listed fall back to `default`, or to a guess from the name
+# (fetch/web/email/issue -> untrusted_source, exec/write/push/delete -> privileged_sink).
+[tools]
+default = "trusted_read"
+fetch_url = "untrusted_source"
+search_issues = "untrusted_source"
+get_issue_comments = "untrusted_source"
+create_or_update_file = "privileged_sink"
+push_files = "privileged_sink"
+run_command = "privileged_sink"
+
+[taint]
+ttl_secs = 3600     # how long untrusted output stays "hot"
+window = 16         # bytes per rolling-hash window
+threshold = 1       # matching fingerprints needed to block
+min_token = 9       # shortest whole token that is tracked
