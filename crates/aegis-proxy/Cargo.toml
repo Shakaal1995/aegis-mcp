@@ -1,0 +1,32 @@
+[package]
+name = "aegis-proxy"
+description = "JSON-RPC intercepting proxy and security engine for aegis-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+# Kernel enforcement via aya. Needs the eBPF object built by
+# `cargo xtask build-ebpf` (see crates/aegis-ebpf/README.md).
+ebpf = ["dep:aya", "aegis-common/aya"]
+
+[dependencies]
+aegis-common = { workspace = true }
+anyhow = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+blake3 = { workspace = true }
+similar = { workspace = true }
+tokio = { workspace = true }
+libc = { workspace = true }
+axum = { workspace = true }
+reqwest = { workspace = true }
+futures-util = { workspace = true }
+bytes = { workspace = true }
+time = { workspace = true }
+aya = { version = "0.13", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
