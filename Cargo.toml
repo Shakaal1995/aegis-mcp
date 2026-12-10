@@ -1,0 +1,43 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/aegis-common",
+    "crates/aegis-proxy",
+    "crates/aegis-cli",
+    "crates/aegis-bench",
+]
+# The kernel programs target bpfel-unknown-none and need bpf-linker + nightly;
+# they are built separately (see crates/aegis-ebpf/README.md) so that a plain
+# `cargo build --workspace` works on any machine.
+exclude = ["crates/aegis-ebpf"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/Shakaal1995/aegis-mcp"
+authors = ["Varun Narang"]
+rust-version = "1.80"
+
+[workspace.dependencies]
+aegis-common = { path = "crates/aegis-common" }
+aegis-proxy = { path = "crates/aegis-proxy" }
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "0.8"
+blake3 = "1"
+similar = "2"
+tokio = { version = "1", features = ["full"] }
+clap = { version = "4", features = ["derive"] }
+libc = "0.2"
+axum = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json"] }
+futures-util = "0.3"
+bytes = "1"
+time = { version = "0.3", features = ["formatting", "macros"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

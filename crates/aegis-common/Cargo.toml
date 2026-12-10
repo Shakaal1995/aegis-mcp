@@ -1,0 +1,21 @@
+[package]
+name = "aegis-common"
+description = "Shared policy model, telemetry events and error types for aegis-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["user"]
+# `user` pulls in serde/toml for user space; the eBPF crate uses
+# `default-features = false` to get only the #[repr(C)] structs.
+user = ["dep:serde", "dep:toml", "dep:thiserror"]
+# implements aya::Pod so the structs can be used in user-space map handles
+aya = ["dep:aya", "user"]
+
+[dependencies]
+serde = { workspace = true, optional = true }
+toml = { workspace = true, optional = true }
+thiserror = { workspace = true, optional = true }
+aya = { version = "0.13", optional = true }

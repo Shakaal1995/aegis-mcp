@@ -1,0 +1,5 @@
+/target
+crates/aegis-ebpf/target
+*.lock.tmp
+aegis.lock
+aegis.toml
