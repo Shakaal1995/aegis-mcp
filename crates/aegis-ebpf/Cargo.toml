@@ -1,0 +1,28 @@
+[package]
+name = "aegis-ebpf"
+description = "Kernel programs for aegis-mcp (execve / connect / openat / fork tracepoints)"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR GPL-2.0"
+publish = false
+
+[dependencies]
+aya-ebpf = "0.1"
+aegis-common = { path = "../aegis-common", default-features = false }
+
+[[bin]]
+name = "aegis-ebpf"
+path = "src/main.rs"
+
+[profile.dev]
+opt-level = 3
+debug = false
+overflow-checks = false
+lto = true
+panic = "abort"
+codegen-units = 1
+
+[profile.release]
+lto = true
+panic = "abort"
+codegen-units = 1
